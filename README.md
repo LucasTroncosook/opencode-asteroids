@@ -57,8 +57,9 @@ Luego visita `http://localhost:3000`.
 ## Skins
 
 - Puedes cambiar la apariencia de la nave con la tecla `C`.
-- Skins disponibles: **Clásica**, **Neón**, **Fénix**, **Lima**.
-- El cambio es solo visual (no afecta hitbox, velocidad, colisiones ni puntuación).
+- Skins disponibles: **Clásica**, **Neón**, **Fénix**, **Lima**, **Morada**.
+- **Morada**: nave de color morado, el doble de grande (hitbox/visual acorde) y otorga el doble de puntos al destruir amenazas.
+- Las demás skins son solo visuales (no afectan hitbox, velocidad, colisiones ni puntuación).
 - La skin seleccionada se guarda en `localStorage` (`asteroids_skin`) y se mantiene al recargar la página.
 
 ## Características
