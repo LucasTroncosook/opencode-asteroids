@@ -24,11 +24,12 @@ Luego visita `http://localhost:3000`.
 
 ## Controles
 
-| Tecla     | Acción     |
-| --------- | ---------- |
-| `←` `→`   | Rotar nave |
-| `↑`       | Propulsar  |
-| `Espacio` | Disparar   |
+| Tecla     | Acción      |
+| --------- | ----------- |
+| `←` `→`   | Rotar nave  |
+| `↑`       | Propulsar   |
+| `Espacio` | Disparar    |
+| `C`       | Cambiar skin |
 
 ## Puntuación
 
@@ -41,15 +42,24 @@ Luego visita `http://localhost:3000`.
 
 ## Power-ups
 
-| Power-up  | Efecto | Duración |
-| --------- | ------ | -------- |
-| Velocidad | Duplica el empuje de la nave (te mueves el doble de rápido) | 5 s |
+| Power-up       | Efecto | Duración |
+| -------------- | ------ | -------- |
+| Velocidad      | Duplica el empuje de la nave (te mueves el doble de rápido) | 5 s |
+| Escudo         | Absorbe un impacto (bloquea la colisión con un asteroide) | 6 s |
+| Triple disparo | Dispara 3 balas en abanico estrecho por cada disparo | 5 s |
 
-- Aparecen de forma aleatoria (~15% de probabilidad) al destruir un asteroide.
+- Aparecen de forma aleatoria (~15% de probabilidad) al destruir un asteroide (tipo elegido al azar: velocidad, escudo o triple).
 - Se recogen al tocarlos con la nave.
-- Si recoges otro mientras está activo, el tiempo se reinicia a 5 s.
-- El efecto se pierde al morir o al pasar de nivel.
-- El HUD muestra una barra de tiempo con los segundos restantes.
+- Si recoges otro del mismo tipo mientras está activo, el tiempo se reinicia.
+- Los efectos se pierden al morir o al pasar de nivel (según corresponda).
+- El HUD muestra barras de tiempo para los power-ups activos.
+
+## Skins
+
+- Puedes cambiar la apariencia de la nave con la tecla `C`.
+- Skins disponibles: **Clásica**, **Neón**, **Fénix**, **Lima**.
+- El cambio es solo visual (no afecta hitbox, velocidad, colisiones ni puntuación).
+- La skin seleccionada se guarda en `localStorage` (`asteroids_skin`) y se mantiene al recargar la página.
 
 ## Características
 
@@ -57,4 +67,4 @@ Luego visita `http://localhost:3000`.
 - Asteroides se parten en fragmentos más pequeños al ser destruidos
 - Estrella fugaz especial: cruza la pantalla más rápido que los asteroides normales y desaparece sola tras unos segundos (si la destruyes, da puntos bonus)
 - Partículas de explosión al destruir asteroides
-- Power-up de velocidad con barra de tiempo en el HUD
+- Power-ups con indicadores en el HUD
