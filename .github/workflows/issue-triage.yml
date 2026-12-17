@@ -8,9 +8,11 @@ jobs:
   triage:
     if: github.event.issue.user.type != 'Bot'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       id-token: write
       contents: read
+      issues: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -20,11 +22,13 @@ jobs:
 
       - name: Run OpenCode
         uses: anomalyco/opencode/github@latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           model: opencode/big-pickle
           prompt: |
             Eres el triager automático de este repo (Asteroids, HTML5 Canvas, sin build; ver AGENTS.md).
-            Se abrió una issue nueva (usa el contexto del evento; no necesitas que te peguen el contenido).
+            Se abrió la issue #${{ github.event.issue.number }}. Léela con `gh issue view`.
 
             Tarea (SOLO gestión de la issue; NO modifiques código, NO crees ramas, NO abras PRs):
             1. Lee el título y el cuerpo completo de la issue. Respeta el texto original tal cual (no lo reescribas ni lo corrijas).
