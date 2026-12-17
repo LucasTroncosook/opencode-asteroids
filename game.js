@@ -31,10 +31,11 @@ const randInt = (min, max) => Math.floor(rand(min, max + 1));
 
 // ── Skins ─────────────────────────────────────────────────────────────────────
 const SKINS = [
-  { name: 'Clásica', stroke: '#ffffff', flame: 'rgba(255, 130, 0, 0.85)',   boostFlame: 'rgba(0, 220, 255, 0.9)',   shape: 'classic' },
-  { name: 'Neón',    stroke: '#00ffff', flame: 'rgba(120, 255, 255, 0.9)',  boostFlame: 'rgba(255, 255, 255, 0.95)', shape: 'classic' },
-  { name: 'Fénix',   stroke: '#ff7043', flame: 'rgba(255, 220, 80, 0.9)',   boostFlame: 'rgba(255, 120, 0, 0.95)',  shape: 'delta' },
-  { name: 'Lima',    stroke: '#b6ff4a', flame: 'rgba(80, 255, 140, 0.85)',  boostFlame: 'rgba(220, 255, 120, 0.95)', shape: 'delta' },
+  { name: 'Clásica', stroke: '#ffffff', flame: 'rgba(255, 130, 0, 0.85)',   boostFlame: 'rgba(0, 220, 255, 0.9)',   shape: 'classic', scale: 1, scoreMultiplier: 1 },
+  { name: 'Neón',    stroke: '#00ffff', flame: 'rgba(120, 255, 255, 0.9)',  boostFlame: 'rgba(255, 255, 255, 0.95)', shape: 'classic', scale: 1, scoreMultiplier: 1 },
+  { name: 'Fénix',   stroke: '#ff7043', flame: 'rgba(255, 220, 80, 0.9)',   boostFlame: 'rgba(255, 120, 0, 0.95)',  shape: 'delta',   scale: 1, scoreMultiplier: 1 },
+  { name: 'Lima',    stroke: '#b6ff4a', flame: 'rgba(80, 255, 140, 0.85)',  boostFlame: 'rgba(220, 255, 120, 0.95)', shape: 'delta',   scale: 1, scoreMultiplier: 1 },
+  { name: 'Morada',  stroke: '#c084fc', flame: 'rgba(216, 130, 255, 0.9)',  boostFlame: 'rgba(255, 180, 255, 0.95)', shape: 'classic', scale: 2, scoreMultiplier: 2 },
 ];
 const SKIN_STORAGE_KEY = 'asteroids_skin';
 
@@ -64,6 +65,9 @@ const currentSkin = () => SKINS[currentSkinIndex];
 function cycleSkin() {
   currentSkinIndex = (currentSkinIndex + 1) % SKINS.length;
   saveSkinIndex(currentSkinIndex);
+  if (ship && !ship.dead) {
+    ship.radius = 12 * (currentSkin().scale || 1);
+  }
 }
 
 // ── Bullet ────────────────────────────────────────────────────────────────────
@@ -247,12 +251,13 @@ class Ship {
   constructor() { this.reset(); }
 
   reset() {
+    const scale = currentSkin().scale || 1;
     this.x      = W / 2;
     this.y      = H / 2;
     this.angle  = -Math.PI / 2;
     this.vx     = 0;
     this.vy     = 0;
-    this.radius = 12;
+    this.radius = 12 * scale;
     this.thrusting     = false;
     this.invincible    = 3;
     this.shootCooldown = 0;
@@ -293,7 +298,8 @@ class Ship {
   tryShoot() {
     if (this.shootCooldown > 0 || this.dead) return [];
     this.shootCooldown = 0.2;
-    const NOSE = 21;
+    const scale = currentSkin().scale || 1;
+    const NOSE = 21 * scale;
     const ox = this.x + Math.cos(this.angle) * NOSE;
     const oy = this.y + Math.sin(this.angle) * NOSE;
     if (this.tripleShot > 0) {
@@ -312,6 +318,7 @@ class Ship {
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0) return;
 
     const skin = currentSkin();
+    const s = skin.scale || 1;
 
     ctx.save();
     ctx.translate(this.x, this.y);
@@ -323,7 +330,7 @@ class Ship {
         ctx.strokeStyle = 'rgba(0, 220, 255, 0.95)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, this.radius + 8, 0, Math.PI * 2);
+        ctx.arc(0, 0, this.radius + 8 * s, 0, Math.PI * 2);
         ctx.stroke();
       }
     }
@@ -333,18 +340,18 @@ class Ship {
     ctx.lineWidth   = 1.5;
     ctx.lineJoin    = 'round';
 
-    // Silueta según skin (mismo tamaño/hitbox)
+    // Silueta según skin (tamaño según scale, hitbox acorde)
     ctx.beginPath();
     if (skin.shape === 'delta') {
-      ctx.moveTo( 20,  0);   // nariz
-      ctx.lineTo(-12, -10);  // ala izquierda
-      ctx.lineTo( -4,  0);   // muesca trasera
-      ctx.lineTo(-12,  10);  // ala derecha
+      ctx.moveTo( 20 * s,  0);       // nariz
+      ctx.lineTo(-12 * s, -10 * s);  // ala izquierda
+      ctx.lineTo( -4 * s,  0);       // muesca trasera
+      ctx.lineTo(-12 * s,  10 * s);  // ala derecha
     } else {
-      ctx.moveTo( 20,  0);   // nariz
-      ctx.lineTo(-12, -9);   // ala izquierda
-      ctx.lineTo( -7,  0);   // muesca trasera
-      ctx.lineTo(-12,  9);   // ala derecha
+      ctx.moveTo( 20 * s,  0);      // nariz
+      ctx.lineTo(-12 * s, -9 * s);  // ala izquierda
+      ctx.lineTo( -7 * s,  0);      // muesca trasera
+      ctx.lineTo(-12 * s,  9 * s);  // ala derecha
     }
     ctx.closePath();
     ctx.stroke();
@@ -352,9 +359,9 @@ class Ship {
     // Llama del propulsor
     if (this.thrusting && Math.random() > 0.35) {
       ctx.beginPath();
-      ctx.moveTo(-8, -4);
-      ctx.lineTo(-8 - rand(6, 14), 0);
-      ctx.lineTo(-8,  4);
+      ctx.moveTo(-8 * s, -4 * s);
+      ctx.lineTo(-8 * s - rand(6, 14) * s, 0);
+      ctx.lineTo(-8 * s,  4 * s);
       ctx.strokeStyle = this.speedBoost > 0 ? skin.boostFlame : skin.flame;
       ctx.stroke();
     }
@@ -480,6 +487,11 @@ let state;      // 'playing' | 'dead' | 'gameover'
 let deadTimer;
 let shootingStarTimer;
 
+function scorePoints(base) {
+  const mult = currentSkin().scoreMultiplier || 1;
+  return base * mult;
+}
+
 function spawnAsteroids(count) {
   const SAFE_DIST = 130;
   for (let i = 0; i < count; i++) {
@@ -603,7 +615,7 @@ function update(dt) {
       if (!a.dead && !b.dead && dist(b, a) < a.radius) {
         b.dead = true;
         a.dead = true;
-        score += a.points || POINTS[a.size] || 0;
+        score += scorePoints(a.points || POINTS[a.size] || 0);
         explode(a.x, a.y, (a.size || 1) * 5);
         if (!a.isShootingStar && Math.random() < POWERUP_DROP_CHANCE) {
           const r = Math.random();
@@ -644,7 +656,7 @@ function update(dt) {
           // El escudo absorbe el impacto y destruye la amenaza
           ship.shield = 0;
           a.dead = true;
-          score += a.points || POINTS[a.size] || 0;
+          score += scorePoints(a.points || POINTS[a.size] || 0);
           explode(a.x, a.y, (a.size || 1) * 5);
           if (!a.isShootingStar && Math.random() < POWERUP_DROP_CHANCE) {
             const r = Math.random();
@@ -705,7 +717,8 @@ function drawHUD() {
   ctx.fillText(`SCORE  ${score}`, 14, 26);
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.font = '12px monospace';
-  ctx.fillText(`SKIN  ${skin.name}  (C)`, 14, 42);
+  const mult = skin.scoreMultiplier > 1 ? `  x${skin.scoreMultiplier} PTS` : '';
+  ctx.fillText(`SKIN  ${skin.name}${mult}  (C)`, 14, 42);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff';
