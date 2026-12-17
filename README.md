@@ -37,6 +37,7 @@ Luego visita `http://localhost:3000`.
 | Grande    | 20     |
 | Mediano   | 50     |
 | Pequeño   | 100    |
+| Estrella fugaz | 150 |
 
 ## Power-ups
 
@@ -54,5 +55,6 @@ Luego visita `http://localhost:3000`.
 
 - 3 vidas con invencibilidad temporal al reaparecer (parpadeo)
 - Asteroides se parten en fragmentos más pequeños al ser destruidos
+- Estrella fugaz especial: cruza la pantalla más rápido que los asteroides normales y desaparece sola tras unos segundos (si la destruyes, da puntos bonus)
 - Partículas de explosión al destruir asteroides
 - Power-up de velocidad con barra de tiempo en el HUD
