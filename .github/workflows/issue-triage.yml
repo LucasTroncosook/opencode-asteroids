@@ -1,0 +1,51 @@
+name: Issue triage
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  triage:
+    if: github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Run OpenCode
+        uses: anomalyco/opencode/github@latest
+        with:
+          model: opencode/big-pickle
+          prompt: |
+            Eres el triager automático de este repo (Asteroids, HTML5 Canvas, sin build; ver AGENTS.md).
+            Se abrió una issue nueva (usa el contexto del evento; no necesitas que te peguen el contenido).
+
+            Tarea (SOLO gestión de la issue; NO modifiques código, NO crees ramas, NO abras PRs):
+            1. Lee el título y el cuerpo completo de la issue. Respeta el texto original tal cual (no lo reescribas ni lo corrijas).
+            2. Elige UNA etiqueta según el contenido: `bug` (error/fallo/crash/no funciona), `feature` (mejora/nueva funcionalidad/añadir o cambiar comportamiento) o `question` (duda/consulta/cómo/por qué). Si no encaja claro, usa `question`.
+            3. Asegura que la etiqueta exista en el repo y aplícala a la issue. No elimines etiquetas ya existentes.
+            4. Genera un resumen breve (2-4 bullets, en español) de lo que reporta o pide la issue.
+            5. Edita el cuerpo de la issue agregando AL FINAL (sin tocar el texto original) este bloque. Si el cuerpo ya contiene `<!-- opencode-issue-triage -->`, NO lo dupliques ni lo vuelvas a agregar.
+
+            ---
+            <!-- opencode-issue-triage -->
+            ### Resumen (generado por OpenCode)
+            - (bullets)
+
+            ### Info para revisión
+            - **Issue:** #<n> — @<autor>
+            - **Creada:** <fecha ISO UTC>
+            - **Etiqueta aplicada:** `<label>`
+            - **Rama sugerida:** `opencode/issue<n>-<YYYYMMDDHHmmss>`
+
+            ### Checklist
+            - [ ] Confirmar/reproducir o definir el alcance
+            - [ ] Revisar impacto en `game.js` / `index.html` / `README.md`
+            - [ ] Probar visualmente en navegador (800×600)
+            - [ ] Verificar controles, colisiones y wrap toroidal
